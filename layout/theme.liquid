@@ -11,7 +11,7 @@
       <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
     {%- endif -%}
 
-    {%- unless settings.type_header_font.system? and settings.type_body_font.system? -%}
+    {%- unless settings.type_header_font.system? and settings.type_body_font.system? and settings.type_mono_font.system? -%}
       <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
     {%- endunless -%}
 
@@ -53,6 +53,7 @@
       {{ body_font_italic | font_face: font_display: 'swap' }}
       {{ body_font_bold_italic | font_face: font_display: 'swap' }}
       {{ settings.type_header_font | font_face: font_display: 'swap' }}
+      {{ settings.type_mono_font | font_face: font_display: 'swap' }}
 
       {% for scheme in settings.color_schemes -%}
         {% assign scheme_classes = scheme_classes | append: ', .color-' | append: scheme.id %}
@@ -109,8 +110,23 @@
         --font-heading-style: {{ settings.type_header_font.style }};
         --font-heading-weight: {{ settings.type_header_font.weight }};
 
+        --font-mono-family: {{ settings.type_mono_font.family }}, {{ settings.type_mono_font.fallback_families }}, monospace;
+        --font-mono-style: {{ settings.type_mono_font.style }};
+        --font-mono-weight: {{ settings.type_mono_font.weight }};
+
         --font-body-scale: {{ settings.body_scale | divided_by: 100.0 }};
         --font-heading-scale: {{ settings.heading_scale | times: 1.0 | divided_by: settings.body_scale }};
+
+        /* step 2: schematic/terminal accent gradient (teal -> magenta -> gold) */
+        --color-accent-teal: 45, 212, 191;
+        --color-accent-magenta: 217, 70, 239;
+        --color-accent-gold: 234, 179, 8;
+        --gradient-accent: linear-gradient(
+          90deg,
+          rgb(var(--color-accent-teal)) 0%,
+          rgb(var(--color-accent-magenta)) 50%,
+          rgb(var(--color-accent-gold)) 100%
+        );
 
         --media-padding: {{ settings.media_padding }}px;
         --media-border-opacity: {{ settings.media_border_opacity | divided_by: 100.0 }};
@@ -299,6 +315,7 @@
   </head>
 
   <body class="gradient{% if settings.animations_hover_elements != 'none' %} animate--hover-{{ settings.animations_hover_elements }}{% endif %}">
+    <div class="scanline-overlay" aria-hidden="true"></div>
     <a class="skip-to-content-link button visually-hidden" href="#MainContent">
       {{ 'accessibility.skip_to_text' | t }}
     </a>

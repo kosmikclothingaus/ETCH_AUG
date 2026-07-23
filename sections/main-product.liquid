@@ -98,9 +98,13 @@
                 </p>
               {%- when 'title' -%}
                 <div class="product__title" {{ block.shopify_attributes }}>
+                  <div class="schematic-label">
+                    PRODUCT{% if product.type != blank %} &mdash; {{ product.type | upcase }}{% endif %}
+                    <span class="font-mono" style="margin-left: auto; opacity: 0.6;">REF&mdash;{{ product.id }}</span>
+                  </div>
                   <h1>{{ product.title | escape }}</h1>
                   <a href="{{ product.url }}" class="product__title">
-                    <h2 class="h1">
+                    <h2 class="h1 cursor-blink">
                       {{ product.title | escape }}
                     </h2>
                   </a>

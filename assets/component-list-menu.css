@@ -1,3 +1,12 @@
+/* step 2: terminal-style nav labels */
+.list-menu__item {
+  font-family: var(--font-mono-family);
+  font-style: var(--font-mono-style);
+  font-weight: var(--font-mono-weight);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
 .list-menu--right {
   right: 0;
 }

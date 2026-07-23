@@ -83,6 +83,13 @@
       {%- else -%}
         <div class="card__content">
           <div class="card__information">
+            <div class="schematic-label">
+              {%- if card_collection.all_products_count > 0 -%}
+                COLLECTION / {{ card_collection.all_products_count }} ITEMS
+              {%- else -%}
+                COLLECTION
+              {%- endif -%}
+            </div>
             <h3 class="card__heading">
               <a
                 {% if card_collection == blank %}
@@ -119,6 +126,13 @@
     {%- if card_collection != blank and card_style == 'card' or card_collection.featured_image -%}
       <div class="card__content">
         <div class="card__information">
+          <div class="schematic-label">
+            {%- if card_collection.all_products_count > 0 -%}
+              COLLECTION / {{ card_collection.all_products_count }} ITEMS
+            {%- else -%}
+              COLLECTION
+            {%- endif -%}
+          </div>
           <h3 class="card__heading">
             <a
               {% if card_collection == blank %}
@@ -154,6 +168,7 @@
     {%- if card_collection == blank -%}
       <div class="card__content">
         <div class="card__information">
+          <div class="schematic-label">COLLECTION</div>
           <h3 class="card__heading card__heading--placeholder">
             <a role="link" aria-disabled="true" class="full-unstyled-link">
               {{ 'onboarding.collection_title' | t }}
