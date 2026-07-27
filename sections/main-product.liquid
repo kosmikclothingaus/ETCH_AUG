@@ -728,6 +728,14 @@
       <script src="{{ 'product-model.js' | asset_url }}" defer></script>
     {%- endif -%}
 
+    {%- comment -%}
+      PROOF OF CONCEPT: scoped to this one product only. TODO: update to 8ball-reflections
+      once that handle is live. See snippets/product-thumbnail.liquid for the matching override.
+    {%- endcomment -%}
+    {%- if product.handle == 'im-not-living-im-just-killing-time-print-copy' -%}
+      <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+    {%- endif -%}
+
     {%- liquid
       if product.selected_or_first_available_variant.featured_media
         assign seo_media = product.selected_or_first_available_variant.featured_media
