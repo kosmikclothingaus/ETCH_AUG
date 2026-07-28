@@ -249,6 +249,17 @@
       </div>
       {% render 'header-search', input_id: 'Search-In-Modal' %}
 
+      <button
+        type="button"
+        class="header__icon header__icon--theme-toggle link focus-inset"
+        data-theme-toggle
+        aria-pressed="false"
+      >
+        <span class="svg-wrapper icon-theme-sun-wrap">{{ 'icon-theme-sun.svg' | inline_asset_content }}</span>
+        <span class="svg-wrapper icon-theme-moon-wrap">{{ 'icon-theme-moon.svg' | inline_asset_content }}</span>
+        <span class="visually-hidden">{{ 'accessibility.theme_toggle' | t }}</span>
+      </button>
+
       {%- if shop.customer_accounts_enabled -%}
         <a
           href="{%- if customer -%}{{ routes.account_url }}{%- else -%}{{ routes.account_login_url }}{%- endif -%}"

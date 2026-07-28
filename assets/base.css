@@ -3661,7 +3661,7 @@ details-disclosure > details {
 
 .media:hover::after {
   opacity: 0.9;
-  --bracket-color: rgb(var(--color-accent-teal));
+  --bracket-color: rgb(var(--color-accent));
 }
 
 /* monospace utilities */
@@ -3703,7 +3703,7 @@ details-disclosure > details {
   display: inline-block;
   margin-left: 0.05em;
   font-family: var(--font-mono-family);
-  color: rgb(var(--color-accent-teal));
+  color: rgb(var(--color-accent));
   animation: cursor-blink 1s step-end infinite;
 }
 
@@ -3745,4 +3745,51 @@ details-disclosure > details {
 
 .card-wrapper:hover .card__heading > a::after {
   width: 2.4rem;
+}
+
+/* ==========================================================================
+   theme toggle: light theme override
+   dark theme (spaceship black + pale mint) is the server-rendered baseline
+   defined per color-scheme in theme.liquid; this block overrides every
+   color-scheme class with the light palette (warm cream + jungle green)
+   whenever <html data-theme="light"> is set.
+   ========================================================================== */
+
+html[data-theme='light'],
+html[data-theme='light'] .color-scheme-1,
+html[data-theme='light'] .color-scheme-2,
+html[data-theme='light'] .color-scheme-3,
+html[data-theme='light'] .color-scheme-4,
+html[data-theme='light'] .color-scheme-5,
+html[data-theme='light'] .color-scheme-d471484d-5157-4126-a155-7f400ff2a545,
+html[data-theme='light'] .color-scheme-ae9352b4-d29b-4199-9f2c-5782c5f00049 {
+  --color-background: 244, 236, 216;
+  --color-foreground: 22, 53, 39;
+  --color-background-contrast: 183, 177, 162;
+  --color-shadow: 20, 48, 31;
+  --color-button: 47, 107, 74;
+  --color-button-text: 244, 236, 216;
+  --color-secondary-button: 244, 236, 216;
+  --color-secondary-button-text: 47, 107, 74;
+  --color-link: 47, 107, 74;
+  --color-badge-foreground: 244, 236, 216;
+  --color-badge-background: 47, 107, 74;
+  --color-badge-border: 47, 107, 74;
+  --color-accent: 47, 107, 74;
+  --gradient-accent: linear-gradient(90deg, rgba(244, 236, 216, 0) 0%, rgb(47, 107, 74) 100%);
+  --gradient-background: linear-gradient(135deg, #f4ecd8 0%, #eae6d1 35%, #e4e2cd 65%, #f4ecd8 100%);
+  --payment-terms-background-color: rgb(244, 236, 216);
+}
+
+/* theme toggle button: swap sun/moon icon based on active theme */
+.header__icon--theme-toggle .icon-theme-moon-wrap {
+  display: none;
+}
+
+html[data-theme='light'] .header__icon--theme-toggle .icon-theme-sun-wrap {
+  display: none;
+}
+
+html[data-theme='light'] .header__icon--theme-toggle .icon-theme-moon-wrap {
+  display: flex;
 }

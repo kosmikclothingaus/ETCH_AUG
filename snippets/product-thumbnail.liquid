@@ -110,9 +110,18 @@
 
   {%- if media.media_type != 'image' -%}
     {%- if use_google_model_viewer -%}
+      {%- comment -%}
+        Theme-aware model: black tee (tee_8ball.glb) rotates in dark theme,
+        white tee (8ball_white.glb) rotates in light theme. No `src` is set
+        here since the active theme is only known client-side (data-theme on
+        <html>, set by theme-toggle.js) -- it picks the right data-src-* and
+        swaps it live on toggle.
+      {%- endcomment -%}
       <div class="media media--transparent">
         <model-viewer
-          src="{{ 'tee_8ball.glb' | asset_url }}"
+          class="theme-aware-model"
+          data-src-dark="{{ 'tee_8ball.glb' | asset_url }}"
+          data-src-light="{{ '8ball_white.glb' | asset_url }}"
           alt="{{ media.alt | escape | default: product.title | escape }}"
           camera-controls
           auto-rotate
