@@ -44,12 +44,28 @@
     assign image_class = 'image-magnify-' | append: section.settings.image_zoom
   endif
 
-  # PROOF OF CONCEPT: this product gets a live Google model-viewer instead of Shopify's
-  # click-to-load model pipeline. TODO: update to 8ball-reflections once that handle is live.
-  assign google_model_viewer_handle = 'im-not-living-im-just-killing-time-print-copy'
+  # PROOF OF CONCEPT: these products get a live Google model-viewer instead of Shopify's
+  # click-to-load model pipeline, with the model swapping between a dark-theme and
+  # light-theme variant (see theme-toggle.js). See snippets/card-product.liquid for the
+  # matching product-card override.
   assign use_google_model_viewer = false
-  if media.media_type == 'model' and product.handle == google_model_viewer_handle
-    assign use_google_model_viewer = true
+  assign theme_model_dark = ''
+  assign theme_model_light = ''
+  if media.media_type == 'model'
+    case product.handle
+      when 'im-not-living-im-just-killing-time-print-copy'
+        assign use_google_model_viewer = true
+        assign theme_model_dark = 'tee_8ball.glb'
+        assign theme_model_light = '8ball_white.glb'
+      when 'polaroid-tshirt'
+        assign use_google_model_viewer = true
+        assign theme_model_dark = 'polaroid_black.glb'
+        assign theme_model_light = 'polaroid_white.glb'
+      when '8ball-reflections-tshirt-copy-copy'
+        assign use_google_model_viewer = true
+        assign theme_model_dark = 'wicked_black.glb'
+        assign theme_model_light = 'wicked_white.glb'
+    endcase
   endif
 -%}
 
@@ -111,17 +127,17 @@
   {%- if media.media_type != 'image' -%}
     {%- if use_google_model_viewer -%}
       {%- comment -%}
-        Theme-aware model: black tee (tee_8ball.glb) rotates in dark theme,
-        white tee (8ball_white.glb) rotates in light theme. No `src` is set
-        here since the active theme is only known client-side (data-theme on
-        <html>, set by theme-toggle.js) -- it picks the right data-src-* and
-        swaps it live on toggle.
+        Theme-aware model: dark-theme variant rotates in dark theme, light-theme
+        variant rotates in light theme. No `src` is set here since the active
+        theme is only known client-side (data-theme on <html>, set by
+        theme-toggle.js) -- it picks the right data-src-* and swaps it live on
+        toggle.
       {%- endcomment -%}
       <div class="media media--transparent">
         <model-viewer
           class="theme-aware-model"
-          data-src-dark="{{ 'tee_8ball.glb' | asset_url }}"
-          data-src-light="{{ '8ball_white.glb' | asset_url }}"
+          data-src-dark="{{ theme_model_dark | asset_url }}"
+          data-src-light="{{ theme_model_light | asset_url }}"
           alt="{{ media.alt | escape | default: product.title | escape }}"
           camera-controls
           auto-rotate

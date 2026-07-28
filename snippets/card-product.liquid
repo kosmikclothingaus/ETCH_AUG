@@ -40,14 +40,27 @@
       assign ratio = 1
     endif
 
-    # PROOF OF CONCEPT: this product gets a live Google model-viewer thumbnail instead of a
-    # static image. TODO: update to 8ball-reflections once that handle is live. See
-    # snippets/product-thumbnail.liquid for the matching main-product-page override.
-    assign google_model_viewer_handle = 'im-not-living-im-just-killing-time-print-copy'
+    # PROOF OF CONCEPT: these products get a live Google model-viewer thumbnail instead of a
+    # static image, swapping between a dark-theme and light-theme variant (see
+    # theme-toggle.js). See snippets/product-thumbnail.liquid for the matching
+    # main-product-page override.
     assign use_google_model_viewer = false
-    if card_product.handle == google_model_viewer_handle
-      assign use_google_model_viewer = true
-    endif
+    assign theme_model_dark = ''
+    assign theme_model_light = ''
+    case card_product.handle
+      when 'im-not-living-im-just-killing-time-print-copy'
+        assign use_google_model_viewer = true
+        assign theme_model_dark = 'tee_8ball.glb'
+        assign theme_model_light = '8ball_white.glb'
+      when 'polaroid-tshirt'
+        assign use_google_model_viewer = true
+        assign theme_model_dark = 'polaroid_black.glb'
+        assign theme_model_light = 'polaroid_white.glb'
+      when '8ball-reflections-tshirt-copy-copy'
+        assign use_google_model_viewer = true
+        assign theme_model_dark = 'wicked_black.glb'
+        assign theme_model_light = 'wicked_white.glb'
+    endcase
   -%}
   {%- if use_google_model_viewer -%}
     {%- capture model_viewer_script_count -%}{%- increment google_model_viewer_loaded -%}{%- endcapture -%}
@@ -77,7 +90,9 @@
             {%- if use_google_model_viewer -%}
               <div class="media media--transparent">
                 <model-viewer
-                  src="{{ 'tee_8ball.glb' | asset_url }}"
+                  class="theme-aware-model"
+                  data-src-dark="{{ theme_model_dark | asset_url }}"
+                  data-src-light="{{ theme_model_light | asset_url }}"
                   alt="{{ card_product.featured_media.alt | escape | default: card_product.title | escape }}"
                   auto-rotate
                   auto-rotate-delay="0"
