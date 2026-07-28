@@ -3629,12 +3629,15 @@ details-disclosure > details {
   );
 }
 
-/* corner brackets on shared image containers */
-.media:not(.media--circle) {
+/* corner brackets on shared image containers (also reused by .win-card, the
+   collection-page "program window" card frame -- see main-collection-product-grid.liquid) */
+.media:not(.media--circle),
+.win-card {
   --bracket-color: rgba(var(--color-foreground), 0.9);
 }
 
-.media:not(.media--circle)::after {
+.media:not(.media--circle)::after,
+.win-card::after {
   content: '';
   position: absolute;
   inset: 8px;
@@ -3659,7 +3662,8 @@ details-disclosure > details {
   background-position: top left, top left, top right, top right, bottom right, bottom right, bottom left, bottom left;
 }
 
-.media:hover::after {
+.media:hover::after,
+.win-card:hover::after {
   opacity: 0.9;
   --bracket-color: rgb(var(--color-accent));
 }
@@ -3779,6 +3783,15 @@ html[data-theme='light'] .color-scheme-ae9352b4-d29b-4199-9f2c-5782c5f00049 {
   --gradient-accent: linear-gradient(90deg, rgba(244, 236, 216, 0) 0%, rgb(47, 107, 74) 100%);
   --gradient-background: linear-gradient(135deg, #f4ecd8 0%, #eae6d1 35%, #e4e2cd 65%, #f4ecd8 100%);
   --payment-terms-background-color: rgb(244, 236, 216);
+
+  /* "program window" product card frame (collection/product-grid page) */
+  --win-shell-bg: 212, 208, 192;
+  --win-content-bg: 250, 247, 236;
+  --win-render-bg: 20, 46, 34;
+  --win-render-slot-bg: 20, 46, 34;
+  --win-titlebar-text: 234, 251, 241;
+  --win-btn-bevel: 253, 253, 248;
+  --win-titlebar-gradient: linear-gradient(90deg, #2f6a4e, #4f9e77, #1f4a37);
 }
 
 /* theme toggle button: swap sun/moon icon based on active theme */
@@ -3792,4 +3805,154 @@ html[data-theme='light'] .header__icon--theme-toggle .icon-theme-sun-wrap {
 
 html[data-theme='light'] .header__icon--theme-toggle .icon-theme-moon-wrap {
   display: flex;
+}
+
+/* ==========================================================================
+   "program window" card frame
+   .win-card is opted into via card-product.liquid's `windowed` param -- only
+   passed by sections/main-collection-product-grid.liquid (collection page)
+   and sections/featured-collection.liquid (homepage showcase), so no other
+   caller of card-product.liquid (search, related products, etc.) is
+   affected. Scoped by class rather than a page-specific id/wrapper since
+   more than one page now opts in.
+   ========================================================================== */
+
+/* shell: replaces the old .card--card / .card--standard border+radius+shadow
+   entirely -- zeroing these custom properties neutralizes that rule at its
+   source rather than fighting it with a second, competing declaration.
+   .product-card-wrapper .card (base.css) declares these directly on .card
+   itself, a descendant of .win-card, so it has to be re-zeroed at that same
+   node -- zeroing only on the ancestor .win-card gets shadowed by that
+   more-local declaration and silently has no effect (e.g. on the rounded
+   corners still showing on .card__media). */
+.win-card,
+.win-card .card {
+  --border-radius: 0;
+  --border-width: 0;
+  --shadow-opacity: 0;
+}
+
+.win-card {
+  display: block;
+  overflow: hidden;
+  border-radius: 8px 8px 4px 4px;
+  background: rgb(var(--win-shell-bg));
+  box-shadow:
+    0 0 0 1px rgba(var(--color-shadow), 0.5),
+    2px 2px 0 rgba(var(--color-shadow), 0.4),
+    0 16px 40px rgba(var(--color-shadow), 0.45);
+}
+
+/* belt-and-suspenders: force the thumbnail itself square regardless of
+   which custom property ends up driving its radius */
+.win-card .card__media {
+  border-radius: 0;
+}
+
+.win-titlebar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 30px;
+  padding: 0 0.4rem 0 0.8rem;
+  background: var(--win-titlebar-gradient);
+}
+
+.win-titlebar-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.1rem;
+  letter-spacing: 0.02em;
+  text-transform: lowercase;
+  color: rgb(var(--win-titlebar-text));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.win-dot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgb(var(--color-accent));
+  box-shadow: 0 0 6px rgb(var(--color-accent));
+}
+
+.win-titlebar-controls {
+  display: flex;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.win-tb-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  font-family: var(--font-mono-family);
+  font-size: 1rem;
+  line-height: 1;
+  color: rgb(var(--color-accent));
+  background: rgb(var(--win-render-bg));
+  border: 1px solid rgba(var(--color-accent), 0.4);
+}
+
+.win-tb-btn--close:hover {
+  background: rgb(var(--color-accent));
+  color: rgb(var(--win-render-bg));
+}
+
+/* content panel: the existing .card / .card__inner, re-skinned in place */
+.win-card .card--card,
+.win-card .card--standard .card__inner {
+  background-color: rgb(var(--win-content-bg));
+}
+
+/* breathing room for the title/price/label block, which .card--standard
+   otherwise zeroes out (flush to the panel edge) */
+.win-card .card__information,
+.win-card .card--standard > .card__content .card__information {
+  padding-left: 2rem;
+}
+
+/* render slot: reserved for a future <video autoplay muted loop playsinline>
+   turntable render -- currently still holds the Liquid image/model-viewer
+   output untouched, this only adds a background + keeps the aspect ratio */
+.product-render-slot {
+  background-color: rgb(var(--win-render-slot-bg));
+}
+
+/* beveled CTA buttons, scoped to windowed cards only */
+.win-card .button {
+  background: rgb(var(--win-shell-bg));
+  color: rgb(var(--color-foreground));
+  border: 2px outset rgb(var(--win-btn-bevel));
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.win-card .button::before,
+.win-card .button::after {
+  display: none;
+}
+
+.win-card .button:active {
+  border-style: inset;
+}
+
+/* status badge: keep existing position/logic, restyle to match the frame */
+.win-card .badge {
+  font-family: var(--font-mono-family);
+  font-style: var(--font-mono-style);
+  text-transform: lowercase;
+  letter-spacing: 0.02em;
+  border-radius: 0;
+  background-color: rgb(var(--win-render-bg));
+  color: rgb(var(--color-accent));
+  border-color: rgba(var(--color-accent), 0.4);
 }

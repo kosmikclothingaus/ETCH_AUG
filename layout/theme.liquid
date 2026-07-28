@@ -139,6 +139,18 @@
         --font-mono-style: {{ settings.type_mono_font.style }};
         --font-mono-weight: {{ settings.type_mono_font.weight }};
 
+        /* "program window" product card frame (collection/product-grid page) */
+        --win-shell-bg: 27, 32, 31;
+        --win-content-bg: 16, 21, 20;
+        --win-render-bg: 5, 16, 12;
+        /* cream backdrop behind the product model/image, distinct from
+           --win-render-bg (used for titlebar chips/badge) -- keeps the dark
+           tee variant visible against a light photo-style backdrop */
+        --win-render-slot-bg: 244, 236, 216;
+        --win-titlebar-text: 0, 0, 0;
+        --win-btn-bevel: 51, 70, 62;
+        --win-titlebar-gradient: linear-gradient(90deg, #8fe8c4, #c9fbe6, #8fe8c4);
+
         --font-body-scale: {{ settings.body_scale | divided_by: 100.0 }};
         --font-heading-scale: {{ settings.heading_scale | times: 1.0 | divided_by: settings.body_scale }};
 

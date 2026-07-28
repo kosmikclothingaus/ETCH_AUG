@@ -16,6 +16,8 @@
   - horizontal_class: {Boolean} Add a card--horizontal class if set to true. Default: false (optional)
   - horizontal_quick_add: {Boolean} Changes the quick add button styles when set to true. Default: false (optional)
   - placeholder_image: {String} The placeholder image to use when no product exists. Default: 'product-apparel-2' (optional)
+  - windowed: {Boolean} Wrap the card in the "program window" frame (titlebar + content panel) used on the
+    collection/product-grid page. Default: false (optional)
 
   Usage:
   {% render 'card-product', show_vendor: section.settings.show_vendor %}
@@ -48,19 +50,28 @@
     assign theme_model_dark = ''
     assign theme_model_light = ''
     case card_product.handle
-      when 'im-not-living-im-just-killing-time-print-copy'
+      when '8ball'
         assign use_google_model_viewer = true
         assign theme_model_dark = 'tee_8ball.glb'
         assign theme_model_light = '8ball_white.glb'
-      when 'polaroid-tshirt'
+      when 'polaroid'
         assign use_google_model_viewer = true
         assign theme_model_dark = 'polaroid_black.glb'
         assign theme_model_light = 'polaroid_white.glb'
-      when '8ball-reflections-tshirt-copy-copy'
+      when 'wicked'
         assign use_google_model_viewer = true
         assign theme_model_dark = 'wicked_black.glb'
         assign theme_model_light = 'wicked_white.glb'
     endcase
+
+    # Force a consistent square canvas for the theme-aware models regardless of
+    # image_ratio: 'adapt' -- their card_product.featured_media.aspect_ratio comes
+    # from Shopify's per-product 3D media metadata, which can vary between
+    # products even when the underlying model geometry/scale is identical,
+    # making one model render smaller than the others in a differently-shaped box.
+    if use_google_model_viewer
+      assign ratio = 1
+    endif
   -%}
   {%- if use_google_model_viewer -%}
     {%- capture model_viewer_script_count -%}{%- increment google_model_viewer_loaded -%}{%- endcapture -%}
@@ -68,7 +79,20 @@
       <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
     {%- endif -%}
   {%- endif -%}
-  <div class="card-wrapper product-card-wrapper underline-links-hover">
+  <div class="card-wrapper product-card-wrapper underline-links-hover{% if windowed %} win-card{% endif %}">
+    {%- if windowed -%}
+      <div class="win-titlebar font-mono">
+        <span class="win-titlebar-title">
+          <span class="win-dot" aria-hidden="true"></span>
+          {{ card_product.handle | truncate: 24 }}
+        </span>
+        <span class="win-titlebar-controls" aria-hidden="true">
+          <span class="win-tb-btn">_</span>
+          <span class="win-tb-btn">&#9633;</span>
+          <span class="win-tb-btn win-tb-btn--close">&times;</span>
+        </span>
+      </div>
+    {%- endif -%}
     <div
       class="
         card card--{{ settings.card_style }}
@@ -86,7 +110,7 @@
         style="--ratio-percent: {{ 1 | divided_by: ratio | times: 100 }}%;"
       >
         {%- if card_product.featured_media -%}
-          <div class="card__media{% if image_shape and image_shape != 'default' %} shape--{{ image_shape }} color-{{ settings.card_color_scheme }} gradient{% endif %}">
+          <div class="card__media{% if windowed %} product-render-slot{% endif %}{% if image_shape and image_shape != 'default' %} shape--{{ image_shape }} color-{{ settings.card_color_scheme }} gradient{% endif %}">
             {%- if use_google_model_viewer -%}
               <div class="media media--transparent">
                 <model-viewer
@@ -633,7 +657,20 @@
       assign ratio = 0.8
     endif
   -%}
-  <div class="card-wrapper product-card-wrapper underline-links-hover">
+  <div class="card-wrapper product-card-wrapper underline-links-hover{% if windowed %} win-card{% endif %}">
+    {%- if windowed -%}
+      <div class="win-titlebar font-mono">
+        <span class="win-titlebar-title">
+          <span class="win-dot" aria-hidden="true"></span>
+          product
+        </span>
+        <span class="win-titlebar-controls" aria-hidden="true">
+          <span class="win-tb-btn">_</span>
+          <span class="win-tb-btn">&#9633;</span>
+          <span class="win-tb-btn win-tb-btn--close">&times;</span>
+        </span>
+      </div>
+    {%- endif -%}
     <div
       class="
         card card--{{ settings.card_style }}
@@ -647,7 +684,7 @@
         class="card__inner{% if settings.card_style == 'standard' %} color-{{ settings.card_color_scheme }} gradient{% endif %} ratio"
       >
         <div
-          class="card__media {% if image_shape and image_shape != 'default' %} shape--{{ image_shape }} color-{{ settings.card_color_scheme }} gradient{% endif %}"
+          class="card__media{% if windowed %} product-render-slot{% endif %} {% if image_shape and image_shape != 'default' %} shape--{{ image_shape }} color-{{ settings.card_color_scheme }} gradient{% endif %}"
         >
           <div
             class="media media--transparent"
